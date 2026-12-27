@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SoundPad Code Manager</title><style>
+body{margin:0;padding:24px;background:#0f1117;color:#eceef4;font:14px/1.5 system-ui,sans-serif;max-width:900px;margin:auto}
+input,select,button{font:inherit;color:inherit;background:#1a1e29;border:1px solid #2b3142;border-radius:8px;padding:7px 11px}button{cursor:pointer}
+.p{background:#4f6df5;border-color:#4f6df5}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1px solid #262b39;text-align:left}td input{width:140px}code{font-size:13px}
+.on{color:#4ade80}.off{color:#f87171}#todo{border:1px solid #e0a100;border-radius:10px;padding:10px 14px}
+</style></head><body>
+<h1>🔑 SoundPad Code Manager</h1>
+<p><b>Keep this file private.</b> It contains your codes.</p>
+<div id="todo" hidden>You have changes. Click <b>Download codes.json</b> and upload it to GitHub, or nothing changes in the app.</div>
+<div class="bar"><button class="p" id="publish">⬇ Download codes.json</button><a href="https://github.com/sasa676767/soundpad-updates/upload/main" target="_blank" style="color:#8ea2ff">Open GitHub upload page</a></div>
+<div class="bar">New: <input id="count" type="number" value="1" min="1" max="100" style="width:70px"> for <input id="who" placeholder="Name (optional)">
+<select id="len"><option value="">Never ends</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option></select><button class="p" id="make">Create</button></div>
+<div class="bar"><input id="find" placeholder="Search code or name"><select id="show"><option value="all">All codes</option><option value="named">With a name</option><option value="off">Ended</option></select>
+<span style="flex:1"></span><button id="backup">Save backup</button><button id="restore">Load backup</button><input type="file" id="file" accept=".json" hidden></div>
+<table><thead><tr><th>Code</th><th>Name</th><th>Ends on</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<script>
+const $=id=>document.getElementById(id),START=["SP-NAR8-3YLM-JJDE", "SP-655Y-NXDH-7BKL", "SP-TXB8-55JW-QW8Q", "SP-AHWK-AESB-JRRD", "SP-EB8G-4RRL-MNQP", "SP-BZY3-3UK5-XASP", "SP-MHE8-LFSU-KPWV", "SP-J8E7-59KE-3XFU", "SP-CMDA-WSLZ-TG8N", "SP-JWF2-M73K-NTD5", "SP-6W8B-VM2P-JMBS", "SP-W2Z3-J5M5-UJQW", "SP-FPQZ-TDN3-BRPL", "SP-VTLF-6JW2-TEMM", "SP-M6AD-MSQW-HLVP", "SP-GT8B-PVKJ-NZLX", "SP-GAAM-EMMC-R32H", "SP-RCLB-YA6P-AJ6D", "SP-A6X9-GYGU-DAZJ", "SP-9YMX-D2FH-FEFE", "SP-EC6W-66DN-ZLB5", "SP-G772-NP2N-ZCJX", "SP-LKYP-N5FH-GK3X", "SP-U98H-4GRQ-2UQM", "SP-M6PF-76KZ-CGCL", "SP-BWML-RJWW-9SXP", "SP-XR8W-YBGV-Z8JP", "SP-GK54-N97Z-2XUW", "SP-6ML6-AFBG-RT76", "SP-GFU7-MXX4-CJFY", "SP-5YXA-RPQ2-FY3V", "SP-64X2-U48Q-FZ6D", "SP-LN5K-Q47P-JCPK", "SP-TPCJ-APUY-L5BK", "SP-ZV8R-4Q7X-ZLQW", "SP-8LQZ-FCN7-YYKS", "SP-DLX8-JFLR-K54L", "SP-LJXJ-K29D-UKPQ", "SP-YV3R-DGUN-AYM2", "SP-CCUG-4AY3-LZ87", "SP-LTQ4-YHRA-TTCD", "SP-ZJ57-732H-6H8Y", "SP-5R6K-TDG3-AN8N", "SP-SW55-T4MU-NXR9", "SP-3DR4-VMTJ-9FCX", "SP-7MXJ-W9JU-C38Z", "SP-WTUR-33Z7-BE6C", "SP-ULX6-LAA9-KML8", "SP-6WHH-V68D-EEAQ", "SP-VY5E-HVND-A8NT", "SP-7X75-M7KV-RDKT", "SP-4ELT-TGWR-RTWF", "SP-ZVLY-ADJR-JTCV", "SP-F5G2-A6F8-43NH", "SP-J4Q8-WJ3E-EE8T", "SP-B7K2-AFQH-V35H", "SP-FD6T-PQ4T-QTSH", "SP-WXX3-V9QP-RNU7", "SP-DN2N-PPL5-WY9W", "SP-APRP-C787-KV2K", "SP-4SC7-3BT5-N4SQ", "SP-9JBS-WHX6-G5QW", "SP-D4PX-DVY5-UWFK", "SP-JEH9-AV9K-QWVN", "SP-7HR4-35GQ-WSY6", "SP-VP9M-GELY-8JUV", "SP-L8VW-DPB9-5TTR", "SP-ZQ4S-DJMR-VCXP", "SP-5E7U-KRET-P4MU", "SP-FZWY-XPGA-LCAL", "SP-EXTW-N3CJ-TV65", "SP-LXUF-DQJK-D4C8", "SP-AWJ5-4VVU-E95V", "SP-V5EQ-XFN4-PDKF", "SP-DQFE-ME6U-PD5K", "SP-YH5J-TRFJ-QXVE", "SP-FQ6P-5UEP-CTZB", "SP-R26G-QZJ8-E3JS", "SP-HQM6-USU8-E6ZU", "SP-ND2M-KBZ3-T837", "SP-CFK4-Y5YM-YQDN", "SP-G5U8-9H8T-PNJ6", "SP-FJLR-5D7L-H2Z2", "SP-HLY5-K8E2-K9A5", "SP-UTEM-T738-PE3W", "SP-R72A-ZW37-GRAF", "SP-6WB9-WEY4-4CMB", "SP-S2BK-K7WP-QSUJ", "SP-6SXP-RZUG-AEV7", "SP-VPKR-9986-VSME", "SP-CS3D-GCL8-ZZ5R", "SP-E7R4-M7S8-F555", "SP-27RG-UZTM-3SZF", "SP-D5AY-GRTU-YPZH", "SP-U4PH-NF57-KQFB", "SP-SRCK-H7Z5-U3VZ", "SP-FLD6-ECW4-NPVE", "SP-5HA6-7497-ZK6H", "SP-DZ5G-ZQUN-UVZY", "SP-HMMF-MS4X-QRA5"],KEY='soundpad-codes';
+let list;try{list=JSON.parse(localStorage.getItem(KEY))}catch{}
+list=list||START.map((c,i)=>({code:c,name:i?'':'Me',ends:'',off:false}));
+const today=()=>new Date().toLocaleDateString('sv');
+const active=e=>!e.off&&(!e.ends||e.ends>=today());
+function keep(changed){try{localStorage.setItem(KEY,JSON.stringify(list))}catch{alert('This browser cannot save. Use Save backup.')}if(changed)$('todo').hidden=false}
+function draw(){
+  const q=$('find').value.toLowerCase(),f=$('show').value;
+  $('rows').replaceChildren(...list.filter(e=>(e.code+' '+e.name).toLowerCase().includes(q)&&(f==='all'||(f==='named'?e.name:!active(e)))).map(e=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td><code></code> <button>Copy</button></td><td><input></td><td><input type="date"></td><td></td><td><button></button> <button>Delete</button></td>';
+    const[copy,toggle,del]=tr.querySelectorAll('button'),[name,ends]=tr.querySelectorAll('input');
+    tr.querySelector('code').textContent=e.code;name.value=e.name;ends.value=e.ends;
+    tr.cells[3].textContent=e.off?'Switched off':active(e)?'Active':'Expired';tr.cells[3].className=active(e)?'on':'off';
+    toggle.textContent=e.off?'Switch on':'End now';
+    copy.onclick=()=>{navigator.clipboard.writeText(e.code);copy.textContent='Copied'};
+    name.onchange=()=>{e.name=name.value;keep()};ends.onchange=()=>{e.ends=ends.value;keep(true);draw()};
+    toggle.onclick=()=>{e.off=!e.off;keep(true);draw()};
+    del.onclick=()=>{if(confirm('Delete '+e.code+'?')){list.splice(list.indexOf(e),1);keep(true);draw()}};
+    return tr;
+  }));
+}
+$('make').onclick=()=>{
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',days=+$('len').value;
+  let ends='';if(days){const d=new Date();d.setDate(d.getDate()+days);ends=d.toLocaleDateString('sv')}
+  for(let n=Math.min(100,+$('count').value||1);n>0;n--){
+    const r=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>A[b%32]).join('');
+    list.unshift({code:'SP-'+r.match(/.{4}/g).join('-'),name:$('who').value,ends,off:false});
+  }
+  keep(true);draw();
+};
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click()}
+$('publish').onclick=async()=>{
+  const codes={};
+  for(const e of list.filter(active)){
+    const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(e.code.replace(/-/g,'')));
+    codes[[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')]=e.ends;
+  }
+  download('codes.json',JSON.stringify({codes}));$('todo').hidden=true;
+};
+$('backup').onclick=()=>download('soundpad-codes-backup.json',JSON.stringify(list));
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const l=JSON.parse(await e.target.files[0].text());if(!Array.isArray(l))throw 0;list=l;keep(true);draw()}catch{alert('That is not a backup file.')}e.target.value=''};
+$('find').oninput=$('show').onchange=draw;draw();
+</script></body></html>
